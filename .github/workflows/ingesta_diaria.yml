@@ -1,0 +1,26 @@
+name: Ingesta diaria del BOE
+
+on:
+  schedule:
+    # 08:00 UTC equivale a las 09:00 CET (horario de invierno en España)
+    - cron: "0 8 * * *"
+  # Permite lanzar la ingesta manualmente desde la pestaña Actions de GitHub
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Configurar Python e instalar dependencias
+        run: uv sync --frozen
+
+      - name: Ejecutar ingesta del BOE de hoy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run python -m boe_radar.ingestor.pipeline
