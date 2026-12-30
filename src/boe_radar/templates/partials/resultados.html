@@ -1,0 +1,46 @@
+<div>
+  <span><strong>{{ total }}</strong> convocatorias encontradas</span>
+  {% if total > 0 %}
+    <span>Página {{ page }} de {{ total_pages }}</span>
+  {% endif %}
+</div>
+
+{% if items %}
+  <div>
+    {% for item in items %}
+      <article>
+        <div>
+          <span>{{ item.boe_id }}</span>
+          <span>{{ item.fecha_publicacion }}</span>
+          <span>{{ item.ambito }}</span>
+          {% if item.plazas %}
+            <span>{{ item.plazas }} plaza{{ 's' if item.plazas != 1 else '' }}</span>
+          {% endif %}
+        </div>
+        <p>{{ item.departamento }}</p>
+        <h2>{{ item.titulo }}</h2>
+        <div>
+          {% if item.url_pdf %}
+            <a href="{{ item.url_pdf }}" rel="noopener noreferrer">Ver PDF oficial</a>
+          {% endif %}
+          {% if item.url_html %}
+            <a href="{{ item.url_html }}" rel="noopener noreferrer">Ver en BOE.es</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if total_pages > 1 %}
+    <div>
+      {% if page > 1 %}
+        <!-- Missing previous-page button/link (stripped from pasted snippet) -->
+      {% endif %}
+      {% if page < total_pages %}
+        <!-- Missing next-page button/link (stripped from pasted snippet) -->
+      {% endif %}
+    </div>
+  {% endif %}
+{% else %}
+  <div>No hay convocatorias que coincidan con los filtros seleccionados.</div>
+{% endif %}

@@ -1,0 +1,4 @@
+<option value="">Todos los municipios</option>
+{% for m in municipios %}
+  <option value="{{ m.codigo }}">{{ m.nombre }}</option>
+{% endfor %}

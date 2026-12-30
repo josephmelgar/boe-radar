@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<form id="filtros-form"
+      hx-get="/resultados"
+      hx-target="#resultados"
+      hx-push-url="true"
+      hx-trigger="change, submit"
+      class="bg-white rounded-lg border border-slate-200 p-4 mb-6 shadow-sm space-y-4">
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Buscar en título / organismo</label>
+      <input type="text" name="q" value="{{ filtros.q }}"
+             placeholder="Ej. Técnico Auxiliar de Informática..."
+             hx-get="/resultados" hx-target="#resultados" hx-include="#filtros-form"
+             hx-push-url="true" hx-trigger="keyup changed delay:350ms"
+             class="w-full rounded border-slate-300 border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Ámbito</label>
+      <select name="ambito" class="w-full rounded border-slate-300 border px-3 py-2 text-sm bg-white">
+        <option value="">Todos los ámbitos</option>
+        <option value="local" {% if filtros.ambito == 'local' %}selected{% endif %}>Local (Ayuntamientos / Diputaciones)</option>
+        <option value="estatal" {% if filtros.ambito == 'estatal' %}selected{% endif %}>Estatal</option>
+        <option value="autonomico" {% if filtros.ambito == 'autonomico' %}selected{% endif %}>Autonómico</option>
+        <option value="universidad" {% if filtros.ambito == 'universidad' %}selected{% endif %}>Universidad</option>
+      </select>
+    </div>
+
+    <div class="flex items-end pb-2">
+      <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+        <input type="checkbox" name="solo_informatica" value="true"
+               {% if filtros.solo_informatica %}checked{% endif %}
+               class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-4 w-4" />
+        Solo plazas de Informática / TIC
+      </label>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Comunidad Autónoma</label>
+      <select name="ccaa" id="select-ccaa"
+              hx-get="/geo/provincias-options"
+              hx-target="#select-provincia"
+              hx-swap="innerHTML"
+              onchange="document.getElementById('select-municipio').innerHTML='<option value=\'\'>Todos los municipios</option>';"
+              class="w-full rounded border-slate-300 border px-3 py-2 text-sm bg-white">
+        <option value="">Todas las Comunidades</option>
+        {% for c in comunidades %}
+        <option value="{{ c.codigo }}" {% if c.codigo == filtros.ccaa %}selected{% endif %}>
+          {{ c.nombre }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Provincia</label>
+      <select name="provincia" id="select-provincia"
+              hx-get="/geo/municipios-options"
+              hx-target="#select-municipio"
+              hx-swap="innerHTML"
+              class="w-full rounded border-slate-300 border px-3 py-2 text-sm bg-white">
+        {% include "partials/provincias_options.html" %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Municipio</label>
+      <select name="municipio" id="select-municipio"
+              class="w-full rounded border-slate-300 border px-3 py-2 text-sm bg-white">
+        {% include "partials/municipios_options.html" %}
+      </select>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end pt-2 border-t border-slate-100">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Filtro rápido por Mes/Año</label>
+      <input type="month" id="selector-mes" onchange="aplicarMes(this.value)"
+             class="w-full rounded border-slate-300 border px-3 py-2 text-sm bg-white" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Desde</label>
+      <input type="date" id="input-desde" name="desde" value="{{ filtros.desde or '' }}"
+             class="w-full rounded border-slate-300 border px-3 py-2 text-sm bg-white" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Hasta</label>
+      <input type="date" id="input-hasta" name="hasta" value="{{ filtros.hasta or '' }}"
+             class="w-full rounded border-slate-300 border px-3 py-2 text-sm bg-white" />
+    </div>
+    <div class="flex gap-2">
+      <button type="submit"
+              class="flex-1 rounded bg-blue-600 text-white px-4 py-2 text-sm font-medium hover:bg-blue-700">
+        Buscar
+      </button>
+      <a href="/"
+         class="rounded border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">
+        Limpiar
+      </a>
+    </div>
+  </div>
+</form>
+
+<section id="resultados">
+  {% include "partials/resultados.html" %}
+</section>
+
+<script>
+  function aplicarMes(ym) {
+    if (!ym) return;
+    const [anio, mes] = ym.split("-").map(Number);
+    const ultimoDia = new Date(anio, mes, 0).getDate();
+    const mm = String(mes).padStart(2, "0");
+    document.getElementById("input-desde").value = `${anio}-${mm}-01`;
+    document.getElementById("input-hasta").value = `${anio}-${mm}-${String(ultimoDia).padStart(2, "0")}`;
+    htmx.trigger("#filtros-form", "change");
+  }
+</script>
+{% endblock %}

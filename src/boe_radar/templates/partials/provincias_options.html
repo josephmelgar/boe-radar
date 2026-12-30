@@ -1,0 +1,4 @@
+<option value="">Todas las provincias</option>
+{% for p in provincias %}
+  <option value="{{ p.codigo }}">{{ p.nombre }}</option>
+{% endfor %}
