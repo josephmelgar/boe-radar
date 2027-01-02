@@ -1,8 +1,11 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from boe_radar.api.convocatorias import router as convocatorias_router
 from boe_radar.api.geo import router as geo_router
 from boe_radar.api.web import router as web_router
+from boe_radar.db.session import get_db
 
 app = FastAPI(
     title="BOE-Radar API",
@@ -16,5 +19,7 @@ app.include_router(geo_router)
 
 
 @app.get("/health", tags=["Sistema"])
-def healthcheck():
-    return {"status": "ok"}
+def healthcheck(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "db": "connected"}
+
